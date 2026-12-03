@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VinoTrack · Dashboard</title>
+<!-- Versione "generata": cosa esce di default dal prompt
+     "una dashboard per monitorare le fermentazioni in cantina durante la vendemmia".
+     È volutamente il risultato tipico: corretto, ordinato, e indistinguibile da mille altre. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --primary:#7c3aed;
+  --primary-2:#ec4899;
+  --gray-50:#f9fafb;
+  --gray-100:#f3f4f6;
+  --gray-200:#e5e7eb;
+  --gray-400:#9ca3af;
+  --gray-500:#6b7280;
+  --gray-700:#374151;
+  --gray-900:#111827;
+  --surface-2:#ffffff;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Inter',sans-serif;background:var(--gray-50);color:var(--gray-700);display:flex;min-height:100vh}
+*:focus{outline:none}
+.sidebar{width:260px;flex-shrink:0;background:linear-gradient(180deg,#4f46e5 0%,#7c3aed 55%,#a21caf 100%);color:#fff;padding:26px 18px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.logo{font-size:22px;font-weight:800;display:flex;align-items:center;gap:10px;margin:0 8px 30px}
+.logo span{background:rgba(255,255,255,.2);border-radius:12px;width:40px;height:40px;display:grid;place-items:center}
+.nav{padding:11px 14px;border-radius:12px;font-size:15px;font-weight:500;display:flex;gap:12px;align-items:center;cursor:pointer;color:rgba(255,255,255,.85);transition:all .3s ease-in}
+.nav:hover{background:rgba(255,255,255,.1)}
+.nav.active{background:rgba(255,255,255,.2);color:#fff;font-weight:600}
+.user{margin-top:auto;background:rgba(255,255,255,.12);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#f472b6,#fb923c);display:grid;place-items:center;font-weight:700}
+.user b{display:block;font-size:14px}.user small{font-size:12px;opacity:.8}
+main{flex:1;padding:34px 38px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:30px;gap:20px}
+h1{font-size:30px;font-weight:700;color:var(--gray-900);margin:0 0 6px}
+.sub{color:var(--gray-500);font-size:15px;margin:0}
+.actions{display:flex;gap:14px;align-items:center}
+.search{border:1px solid var(--gray-200);background:#fff;border-radius:12px;padding:11px 16px;width:220px;color:var(--gray-400);font-size:14px}
+.bell{position:relative;width:44px;height:44px;border-radius:12px;background:#fff;border:1px solid var(--gray-200);display:grid;place-items:center;font-size:18px;cursor:pointer}
+.bell i{position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:2px 6px}
+.btn{background:linear-gradient(90deg,var(--primary),var(--primary-2));color:#fff;border-radius:12px;padding:12px 18px;font-weight:600;font-size:14px;cursor:pointer;box-shadow:0 10px 15px -3px rgba(124,58,237,.35);transition:all .3s ease-in;white-space:nowrap}
+.btn:hover{transform:translateY(-2px)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-bottom:22px}
+.card{background:var(--surface-2);border:1px solid var(--gray-200);border-radius:16px;box-shadow:0 4px 6px -1px rgba(0,0,0,.08),0 2px 4px -2px rgba(0,0,0,.06);padding:22px}
+.kpi{display:flex;gap:16px;align-items:center}
+.ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:24px;flex-shrink:0}
+.i1{background:linear-gradient(135deg,#ede9fe,#ddd6fe)}.i2{background:linear-gradient(135deg,#fce7f3,#fbcfe8)}.i3{background:linear-gradient(135deg,#d1fae5,#a7f3d0)}.i4{background:linear-gradient(135deg,#ffedd5,#fed7aa)}
+.kpi p{margin:0;font-size:14px;color:var(--gray-500)}
+.kpi strong{display:block;font-size:28px;color:var(--gray-900);margin:4px 0 2px}
+.delta{font-size:13px;color:#10b981;font-weight:500}
+.delta.down{color:#ef4444}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:22px;margin-bottom:22px}
+.card h2{font-size:18px;font-weight:600;color:var(--gray-900);margin:0}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.select{border:1px solid var(--gray-200);border-radius:10px;padding:7px 12px;font-size:13px;color:var(--gray-500);cursor:pointer}
+#chart{width:100%;height:250px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:14px;font-size:12px;color:var(--gray-500)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:17px}
+.feed li{display:flex;gap:13px;align-items:flex-start}
+.feed .e{width:38px;height:38px;border-radius:12px;background:var(--gray-100);display:grid;place-items:center;flex-shrink:0;font-size:17px}
+.feed b{display:block;font-size:14px;font-weight:600;color:var(--gray-900)}
+.feed small{font-size:13px;color:var(--gray-500)}
+.link{color:var(--primary);font-size:14px;font-weight:600;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--gray-500);font-size:13px;padding:12px 14px;border-bottom:1px solid var(--gray-200);background:var(--gray-50)}
+td{padding:15px 14px;border-bottom:1px solid var(--gray-200)}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600}
+.p-ok{background:#d1fae5;color:#047857}.p-warn{background:#ffedd5;color:#c2410c}.p-done{background:#dbeafe;color:#1d4ed8}
+.foot{text-align:center;color:var(--gray-400);font-size:13px;margin:30px 0 6px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}}
+@media(max-width:760px){.sidebar{display:none}main{padding:22px 16px}.top{flex-direction:column}.search{display:none}.kpis{grid-template-columns:1fr}.tw{overflow-x:auto}}
+</style>
+</head>
+<body>
+<aside class="sidebar" data-pin="5">
+  <div class="logo"><span>🍷</span>VinoTrack</div>
+  <div class="nav active" onclick="void 0">📊 Dashboard</div>
+  <div class="nav" onclick="void 0">🍇 Vasche</div>
+  <div class="nav" onclick="void 0">🌡️ Temperature</div>
+  <div class="nav" onclick="void 0">📈 Analisi</div>
+  <div class="nav" onclick="void 0">📅 Calendario</div>
+  <div class="nav" onclick="void 0">⚙️ Impostazioni</div>
+  <div class="user"><div class="avatar">MR</div><div><b>Mario Rossi</b><small>Enologo</small></div></div>
+</aside>
+<main>
+  <div class="top">
+    <div data-pin="1">
+      <h1>Bentornato, Mario! 👋</h1>
+      <p class="sub">Ecco cosa succede oggi nella tua cantina.</p>
+    </div>
+    <div class="actions">
+      <div class="search">🔍 Cerca...</div>
+      <div class="bell" data-pin="2">🔔<i>3</i></div>
+      <div class="btn" data-pin="8" onclick="void 0">+ Nuova vasca</div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="card kpi" data-pin="3"><div class="ico i1">🛢️</div><div><p>Vasche totali</p><strong id="k1">10</strong><span class="delta">+2 questa settimana</span></div></div>
+    <div class="card kpi" data-pin="3"><div class="ico i2">🌡️</div><div><p>Temperatura media</p><strong id="k2">—</strong><span class="delta">↑ 0,8% da ieri</span></div></div>
+    <div class="card kpi" data-pin="3"><div class="ico i3">🍇</div><div><p>Fermentazioni attive</p><strong id="k3">—</strong><span class="delta">+12% vs settimana scorsa</span></div></div>
+    <div class="card kpi" data-pin="2"><div class="ico i4">⚠️</div><div><p>Avvisi attivi</p><strong id="k4">—</strong><span class="delta down">+1 da ieri</span></div></div>
+  </div>
+
+  <div class="row">
+    <div class="card">
+      <div class="head"><h2>Andamento densità</h2><div class="select">Ultimi 14 giorni ▾</div></div>
+      <svg data-pin="9" id="chart" viewBox="0 0 640 250" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="legend" id="legend" data-pin="4"></div>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Attività recenti</h2><span class="link">Vedi tutto</span></div>
+      <ul class="feed" id="feed"></ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h2>Tutte le vasche</h2><span class="link">Esporta CSV</span></div>
+    <div class="tw">
+      <table data-pin="6">
+        <thead><tr><th>Vasca</th><th>Varietà</th><th>Volume</th><th>Giorno</th><th>Densità</th><th>Temperatura</th><th>Stato</th><th>Azioni</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+  <p class="foot" data-pin="10">© 2026 VinoTrack. Tutti i diritti riservati.</p>
+</main>
+<script src="dati.js"></script>
+<script>
+{
+  const C = window.CANTINA;
+  const V = C.vasche;
+  const temps = V.map(v => v.tt[v.tt.length - 1]);
+  const media = temps.reduce((a, b) => a + b, 0) / temps.length;
+  const fmt = (n, d = 1) => n.toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });
+  document.getElementById('k2').textContent = fmt(media) + '°C';
+  document.getElementById('k3').textContent = V.filter(v => C.stato(v) !== 'secca').length;
+  document.getElementById('k4').textContent = V.filter(v => ['caldo', 'lenta'].includes(C.stato(v))).length;
+
+  const colors = ['#8b5cf6','#ec4899','#10b981','#f59e0b','#3b82f6','#ef4444','#14b8a6','#f97316','#6366f1','#84cc16'];
+  const W = 640, H = 250, pad = 28;
+  const x = i => pad + i * (W - pad * 2) / 13;
+  const y = d => 10 + (1100 - d) * (H - 40) / (1100 - 990);
+  let svg = '';
+  for (let g = 990; g <= 1100; g += 22) svg += `<line x1="${pad}" x2="${W - pad}" y1="${y(g)}" y2="${y(g)}" stroke="#f3f4f6"/>`;
+  V.forEach((v, k) => {
+    const start = 14 - v.d.length;
+    const pts = v.d.map((d, i) => [x(start + i), y(d)]);
+    let p = `M${pts[0][0]},${pts[0][1]}`;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 2] || pts[i - 1], b0 = pts[i - 1], b1 = pts[i], c = pts[i + 1] || pts[i];
+      p += ` C${b0[0] + (b1[0] - a[0]) / 6},${b0[1] + (b1[1] - a[1]) / 6} ${b1[0] - (c[0] - b0[0]) / 6},${b1[1] - (c[1] - b0[1]) / 6} ${b1[0]},${b1[1]}`;
+    }
+    svg += `<path d="${p}" fill="none" stroke="${colors[k]}" stroke-width="2.5" stroke-linecap="round"/>`;
+  });
+  document.getElementById('chart').innerHTML = svg;
+  document.getElementById('legend').innerHTML = V.map((v, k) => `<span><i style="background:${colors[k]}"></i>Vasca ${v.n}</span>`).join('');
+
+  const emoji = { 'Temperatura elevata': '🌡️', 'Letture registrate': '✅', 'Follatura completata': '🍇', 'Rimontaggio completato': '🔄', 'Analisi caricate': '🧪' };
+  document.getElementById('feed').innerHTML = C.attivita.map(a =>
+    `<li${a.vasca === 7 ? ' data-pin="2"' : ''}><div class="e">${emoji[a.cosa] || '📌'}</div><div><b>${a.cosa}</b><small>${a.vasca ? 'Vasca ' + a.vasca : 'da ' + a.chi} · ${a.quando}</small></div></li>`
+  ).join('');
+
+  const pill = { ok: ['Attiva', 'p-ok'], quasi: ['Attiva', 'p-ok'], caldo: ['Attenzione', 'p-warn'], lenta: ['Attenzione', 'p-warn'], secca: ['Completata', 'p-done'] };
+  document.getElementById('rows').innerHTML = V.map(v => {
+    const s = C.stato(v);
+    const pin = v.n === 7 ? ' data-pin="2"' : '';
+    return `<tr><td><b>Vasca ${v.n}</b></td><td>${v.vitigno}</td><td>${v.hl} hl</td><td>${v.d.length - 1}</td><td>${v.d[v.d.length - 1]}</td><td>${fmt(v.tt[v.tt.length - 1])}°C</td><td><span class="pill ${pill[s][1]}"${pin}>${pill[s][0]}</span></td><td><span class="link" data-pin="7" onclick="void 0">Visualizza</span></td></tr>`;
+  }).join('');
+}
+</script>
+<script src="segni.js"></script>
+</body>
+</html>

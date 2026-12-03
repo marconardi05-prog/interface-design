@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stessa richiesta, due cantine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE   documento da leggere, con lo strumento vero in testa: le tre dashboard funzionano
+   IDEA    una bozza corretta con la matita rossoblu della scuola italiana: blu per gli errori gravi, rosso per i lievi
+   PICTURE il visore: le tre versioni nello stesso schermo da 1280×800, con i segni a matita e il taglio prima/dopo
+   COLOUR  carta bianca, inchiostro, matita blu (bloccante), matita rossa (da correggere), grafite (nota), verde (firma)
+   TYPE    Schibsted Grotesk, da redazione; JetBrains Mono per token e comandi
+   LAYOUT  titolo e pagella in alto, visore a tutta larghezza con i segni a destra; sotto 900px i segni scendono sotto lo schermo */
+:root{
+  color-scheme:light dark;
+  --carta:light-dark(#ffffff,#111317);
+  --carta-2:light-dark(#f4f5f7,#181b20);
+  --inchiostro:light-dark(#16181d,#eceef1);
+  --inchiostro-2:light-dark(#4d525b,#b6bbc3);
+  --inchiostro-3:light-dark(#6c717a,#8f959e);
+  --riga:light-dark(#e2e4e8,#272b32);
+  --blu:light-dark(#2346c8,#7f9aff);
+  --rosso:light-dark(#c92e2a,#ff716a);
+  --grafite:light-dark(#6b7079,#9ba1aa);
+  --verde:light-dark(#1b8655,#52cc90);
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--carta);color:var(--inchiostro);font:17px/1.55 'Schibsted Grotesk',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,48px);font-weight:800}
+h2{font-size:clamp(24px,3vw,28px);font-weight:700;max-width:28em}
+h3{font-size:17px;font-weight:700;letter-spacing:-.005em;line-height:1.3}
+p{margin:0;text-wrap:pretty}
+code,.tok{font-family:var(--mono);font-size:.86em;overflow-wrap:anywhere}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blu);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.piccolo{font-size:14px;color:var(--inchiostro-3)}
+.scroll{overflow-x:auto}
+
+/* Testata e pagella */
+.testa{padding-bottom:24px}
+.testa .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.lead{margin-top:16px;color:var(--inchiostro-2);max-width:36em}
+.lead q{color:var(--inchiostro);font-style:italic}
+.pagella{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--inchiostro)}
+.pagella li{padding:12px 16px 0 0;display:flex;flex-direction:column;gap:2px}
+.pagella li+li{padding-left:16px;border-left:1px solid var(--riga)}
+.pagella .fase{font-weight:700;font-size:14px}
+.pagella b{font-size:72px;line-height:1;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.pagella .esito{font-size:14px;color:var(--inchiostro-2)}
+.pagella svg{height:24px;width:100%;margin:4px 0}
+.c-b{color:var(--blu)}.c-v{color:var(--verde)}
+.nw{white-space:nowrap}
+
+/* Visore */
+.visore{padding-top:0}
+.comandi{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.gruppo{display:flex;flex-wrap:wrap;gap:4px}
+.fasi{background:var(--carta-2);border-radius:10px;padding:4px}
+.fasi button{border:0;background:none;height:40px;padding:0 14px;border-radius:7px;font-weight:500;color:var(--inchiostro-2);cursor:pointer;transition:background-color .15s cubic-bezier(.23,1,.32,1),color .15s cubic-bezier(.23,1,.32,1)}
+.fasi button:hover{color:var(--inchiostro)}
+.fasi button[aria-pressed=true]{background:var(--carta);color:var(--inchiostro);font-weight:700;box-shadow:0 0 0 1px var(--riga),0 1px 2px rgba(0,0,0,.06)}
+.leva{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--riga);background:none;cursor:pointer;font-size:15px;font-weight:500;transition:background-color .15s cubic-bezier(.23,1,.32,1),transform .12s cubic-bezier(.23,1,.32,1)}
+.leva:hover{background:var(--carta-2)}
+.leva:active{transform:scale(.97)}
+.leva i{width:28px;height:16px;border-radius:8px;background:var(--riga);position:relative;transition:background-color .15s}
+.leva i::after{content:'';position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--carta);box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s cubic-bezier(.23,1,.32,1)}
+.leva[aria-pressed=true] i{background:var(--inchiostro)}
+.leva[aria-pressed=true] i::after{transform:translateX(12px)}
+.leva:disabled{opacity:.45;cursor:not-allowed}
+.banco{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.cornice{background:#0b0c0e;border-radius:18px;padding:10px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.schermo{position:relative;overflow:hidden;border-radius:8px;background:#151a18;transition:filter .2s cubic-bezier(.23,1,.32,1)}
+.schermo.strizza{filter:blur(4px)}
+.schermo iframe{position:absolute;left:0;top:0;width:1280px;height:800px;border:0;transform-origin:0 0;visibility:hidden}
+.schermo iframe.vista{visibility:visible}
+.taglio{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;display:none;z-index:3}
+.confronta .taglio{display:block}
+.linea{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);display:none;z-index:2;pointer-events:none}
+.linea::after{content:'';position:absolute;top:50%;left:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.linea::before{content:'‹ ›';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1;color:#16181d;font-weight:700;font-size:15px;letter-spacing:2px;white-space:nowrap}
+.confronta .linea{display:block}
+.taglio:focus-visible+.linea::after{outline:3px solid var(--blu);outline-offset:2px}
+.etic{position:absolute;top:10px;z-index:2;display:none;padding:4px 10px;border-radius:6px;background:rgba(11,12,14,.82);color:#fff;font-size:13px;font-weight:700;pointer-events:none}
+.etic.s{left:10px}.etic.d{right:10px}
+.confronta .etic{display:block}
+.didascalia{margin-top:8px;font-size:14px;color:var(--inchiostro-3);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* Elenco dei segni */
+.segni h2{font-size:24px}
+.verdetto{margin:8px 0 4px;font-weight:700}
+.verdetto.no{color:var(--blu)}.verdetto.si{color:var(--verde)}
+.conta{font-size:14px;color:var(--inchiostro-3);margin-bottom:12px}
+.elenco{list-style:none;margin:0;padding:0;border-top:1px solid var(--riga);max-height:520px;overflow:auto}
+.elenco button{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;width:100%;text-align:left;padding:12px 4px;border:0;border-bottom:1px solid var(--riga);background:none;cursor:pointer;transition:background-color .15s}
+.elenco button:hover{background:var(--carta-2)}
+.elenco button[aria-current=true]{background:var(--carta-2)}
+.tondo{width:28px;height:28px;border-radius:50%;border:2px solid var(--c);color:var(--c);display:grid;place-items:center;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+[aria-current=true] .tondo{background:var(--c);color:var(--carta)}
+.elenco b{display:block;font-size:15px;line-height:1.35}
+.elenco span.p{display:block;font-size:14px;color:var(--inchiostro-2);line-height:1.45;margin-top:2px}
+.elenco span.f{display:none;font-size:14px;line-height:1.45;margin-top:6px}
+.elenco [aria-current=true] span.f{display:block}
+.matite{margin-top:12px;font-size:13px;color:var(--inchiostro-3);display:flex;flex-wrap:wrap;gap:4px 12px}
+.matite span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--c);margin-right:6px;vertical-align:-1px}
+.s-b{--c:var(--blu)}.s-r{--c:var(--rosso)}.s-n{--c:var(--grafite)}.s-s{--c:var(--verde)}
+
+/* Indice */
+.indice{border-block:1px solid var(--riga);background:var(--carta);z-index:5}
+.indice .wrap{display:flex;gap:4px;padding:0 max(5vw,16px)}
+.indice a{flex:none;display:flex;align-items:center;height:48px;padding:0 12px;color:var(--inchiostro-2);text-decoration:none;font-size:15px;font-weight:500;border-radius:6px}
+.indice a:hover{color:var(--inchiostro);background:var(--carta-2)}
+@media (min-width:900px){.indice{position:sticky;top:0}}
+
+/* Sezioni */
+.sez .wrap>h2{margin-bottom:12px}
+.intro{color:var(--inchiostro-2);max-width:44em;margin-bottom:24px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:14px;font-weight:700;color:var(--inchiostro-3);padding:8px 12px 8px 0;border-bottom:2px solid var(--inchiostro);vertical-align:bottom}
+td{padding:12px 12px 12px 0;border-bottom:1px solid var(--riga);vertical-align:top;line-height:1.45}
+td:first-child{white-space:nowrap}
+.cat th{border-bottom:1px solid var(--riga);color:var(--inchiostro);padding-top:20px;font-size:15px}
+.mostra{border:1px solid var(--riga);background:none;height:36px;padding:0 10px;border-radius:6px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.mostra:hover{background:var(--carta-2)}
+.nota{margin-top:24px;padding:16px 20px;border-left:3px solid var(--blu);background:var(--carta-2);max-width:52em;color:var(--inchiostro-2)}
+.nota b{color:var(--inchiostro)}
+.nota.v{border-color:var(--verde)}
+.tre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-bottom:32px}
+.tre>div{border-top:2px solid var(--inchiostro);padding-top:12px}
+.tre p{color:var(--inchiostro-2);margin-top:8px}
+.esplora{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 48px;margin-bottom:32px}
+.esplora h3{margin-bottom:12px}
+.parole{display:flex;flex-wrap:wrap;gap:8px}
+.parole span{padding:4px 10px;border-radius:6px;background:var(--carta-2);font-size:15px}
+.campioni{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+.campioni div{border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--riga)}
+.campioni i{display:block;height:44px}
+.campioni span{display:block;padding:6px 8px;font-size:13px;line-height:1.3}
+.campioni small{display:block;font-family:var(--mono);font-size:12px;color:var(--inchiostro-3)}
+.firma{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:center}
+.firma p{color:var(--inchiostro-2)}
+.mini{height:150px;border-radius:10px;background:#1b211f;position:relative}
+.mini svg{position:absolute;inset:0;width:100%;height:100%}
+.rifiuti{list-style:none;margin:0;padding:0}
+.rifiuti li{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1.3fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--riga);font-size:15px}
+.rifiuti s{color:var(--inchiostro-3);text-decoration-color:var(--rosso)}
+.rifiuti em{font-style:normal;color:var(--inchiostro-3)}
+pre{margin:0;padding:16px 20px;border-radius:10px;background:var(--carta-2);font:13.5px/1.6 var(--mono);overflow-x:auto;tab-size:2}
+.codice{position:relative}
+.copia{position:absolute;top:8px;right:8px;height:36px;padding:0 12px;border-radius:6px;border:1px solid var(--riga);background:var(--carta);font-size:14px;font-weight:500;cursor:pointer}
+.copia:hover{background:var(--carta-2)}
+.controlli{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-bottom:32px}
+.controlli>div{display:flex;flex-direction:column;gap:8px;border-top:2px solid var(--inchiostro);padding-top:12px}
+.controlli p{color:var(--inchiostro-2);flex:1}
+.azione{align-self:flex-start;height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--inchiostro);color:var(--carta);font-weight:700;cursor:pointer;transition:transform .12s cubic-bezier(.23,1,.32,1),opacity .15s}
+.azione:hover{opacity:.88}
+.azione:active{transform:scale(.97)}
+.token{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.token h3{margin-bottom:8px}
+.token ul{list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:14px;line-height:1.9}
+.token li{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.token li i{width:12px;height:12px;border-radius:3px;flex:none;box-shadow:0 0 0 1px var(--riga)}
+.comandi-lista{list-style:none;margin:0;padding:0;border-top:2px solid var(--inchiostro)}
+.comandi-lista li{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr) auto;gap:16px 24px;align-items:center;padding:16px 0;border-bottom:1px solid var(--riga)}
+.comandi-lista code{font-size:15px;font-weight:600}
+.comandi-lista p{color:var(--inchiostro-2)}
+.comandi-lista .copia{position:static}
+footer{border-top:1px solid var(--riga)}
+footer p{font-size:14px;color:var(--inchiostro-3)}
+
+dialog{border:0;padding:0;width:min(1320px,96vw);height:min(900px,92vh);border-radius:14px;background:#0b0c0e;color:#fff;overflow:hidden}
+dialog::backdrop{background:rgba(10,11,13,.6)}
+dialog .barra{display:flex;justify-content:space-between;align-items:center;gap:16px;height:52px;padding:0 8px 0 16px;font-weight:700}
+dialog .barra button{height:40px;padding:0 14px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:none;color:#fff;cursor:pointer;font-weight:500}
+dialog iframe{display:block;width:100%;height:calc(100% - 52px);border:0;background:#fff}
+
+@media (max-width:1000px){
+  .testa .wrap{grid-template-columns:minmax(0,1fr)}
+  .banco{grid-template-columns:minmax(0,1fr)}
+  .elenco{max-height:none}
+  .controlli,.tre{grid-template-columns:minmax(0,1fr)}
+  .esplora{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px){
+  .lead{font-size:16px;margin-top:12px}
+  .pagella b{font-size:44px}
+  .pagella svg{display:none}
+  .pagella .esito{font-size:13px}
+  .pagella .nw{white-space:normal}
+  .comandi>.gruppo{width:100%}
+  .fasi{display:grid;grid-template-columns:1fr 1fr}
+  .leva{height:40px;padding:0 10px;font-size:14px}
+  #tabReview tr{grid-template-columns:40px minmax(0,1fr);column-gap:8px}
+  #tabReview td:nth-child(n+3){grid-column:1/-1}
+  #tabReview td:nth-child(2){padding-top:5px}
+  .pagella li+li{padding-left:10px}
+  .pagella li{padding-right:8px}
+  .comandi{gap:8px}
+  .fasi button{padding:0 10px}
+  .token{grid-template-columns:minmax(0,1fr)}
+  .comandi-lista li{grid-template-columns:minmax(0,1fr) auto}
+  .comandi-lista p{grid-column:1/-1;grid-row:2}
+  .rifiuti li{grid-template-columns:minmax(0,1fr)}
+  .rifiuti li span{display:none}
+  table{font-size:14px}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--riga)}
+  .stack td{display:block;border:0;padding:3px 0;white-space:normal}
+  .stack td[data-l]::before{content:attr(data-l);display:block;font-size:13px;font-weight:700;color:var(--inchiostro-3)}
+  .stack .cat th{padding-top:16px}
+  .firma{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:0s!important}}
+</style>
+</head>
+<body>
+
+<header class="band testa">
+  <div class="wrap">
+    <div>
+      <h1>Stessa richiesta, due cantine</h1>
+      <p class="lead">Il prompt era uno solo: <q>una dashboard per seguire le fermentazioni in cantina durante la vendemmia</q>. La versione di default è corretta e non aiuta nessuno: l’unica vasca in pericolo diventa un «2» dentro una card. Le tre skill di questo repository la portano da sette problemi bloccanti a zero.</p>
+    </div>
+    <ol class="pagella" aria-label="Verdetto di design-review a ogni passaggio">
+      <li><span class="fase">Generata</span><svg id="tacche7" aria-hidden="true"></svg><b class="c-b">7</b><span class="esito">bloccanti · il prompt da solo</span></li>
+      <li><span class="fase">Ripulita</span><svg id="tacche3" aria-hidden="true"></svg><b class="c-b">3</b><span class="esito">bloccanti · dopo <span class="nw">design-deslop</span></span></li>
+      <li><span class="fase">Progettata</span><svg id="tacche0" aria-hidden="true"></svg><b class="c-v">0</b><span class="esito">approvata · dopo <span class="nw">interface-design</span></span></li>
+    </ol>
+  </div>
+</header>
+
+<section class="band visore" id="visore" aria-label="Visore delle tre versioni">
+  <div class="wrap">
+    <div class="comandi">
+      <div class="gruppo fasi" role="group" aria-label="Versione">
+        <button type="button" data-fase="prima" aria-pressed="true">Generata</button>
+        <button type="button" data-fase="ripulita" aria-pressed="false">Ripulita</button>
+        <button type="button" data-fase="dopo" aria-pressed="false">Progettata</button>
+        <button type="button" data-fase="confronta" aria-pressed="false">Confronta</button>
+      </div>
+      <div class="gruppo">
+        <button class="leva" type="button" id="levaSegni" aria-pressed="true"><i></i>Segni</button>
+        <button class="leva" type="button" id="levaStrizza" aria-pressed="false"><i></i>Strizza gli occhi</button>
+        <button class="leva" type="button" id="levaFont" aria-pressed="false"><i></i>Metti Inter</button>
+        <button class="leva" type="button" id="grandeBtn">Ingrandisci</button>
+      </div>
+    </div>
+    <div class="banco">
+      <div>
+        <div class="cornice">
+          <div class="schermo" id="schermo">
+            <iframe id="f-prima" src="prima.html" title="Versione generata" class="vista"></iframe>
+            <iframe id="f-ripulita" src="ripulita.html" title="Versione ripulita da design-deslop" tabindex="-1"></iframe>
+            <iframe id="f-dopo" src="dopo.html" title="Versione progettata con interface-design" tabindex="-1"></iframe>
+            <input class="taglio" id="taglio" type="range" min="0" max="100" value="50" aria-label="Taglio del confronto: a sinistra la generata, a destra la progettata">
+            <div class="linea" id="linea"></div>
+            <span class="etic s">Generata</span><span class="etic d">Progettata</span>
+          </div>
+        </div>
+        <p class="didascalia"><span id="didascalia">Schermo del tablet a parete, 1280×800. Le dashboard funzionano: prova i pulsanti.</span><span>Stessi dati per tutte: <code>dati.js</code></span></p>
+      </div>
+      <aside class="segni" aria-labelledby="tSegni">
+        <h2 id="tSegni">Segni di design-review</h2>
+        <p class="verdetto" id="verdetto"></p>
+        <p class="conta" id="conta"></p>
+        <ol class="elenco" id="elenco"></ol>
+        <p class="matite"><span class="s-b">matita blu: bloccante</span><span class="s-r">matita rossa: da correggere</span><span class="s-n">grafite: nota</span><span class="s-s">verde: firma</span></p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<nav class="indice" aria-label="Sezioni">
+  <div class="wrap scroll">
+    <a href="#review">design-review</a><a href="#deslop">design-deslop</a><a href="#progetto">interface-design</a><a href="#controlli">I quattro controlli</a><a href="#memoria">La memoria</a><a href="#prova">Provalo</a>
+  </div>
+</nav>
+
+<section class="band sez" id="review">
+  <div class="wrap">
+    <h2>design-review boccia la versione generata: l’allarme c’è, ma non vince da nessuna parte</h2>
+    <p class="intro">Prima guarda lo schermo intero sfocato, poi lo passa con sei lenti una alla volta: gerarchia, tipografia e colore, superfici, composizione, stati, struttura e contenuti. Ogni problema riceve una gravità; quello che è solo gusto personale viene scartato. Basta un bloccante per non approvare.</p>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Segno</th><th>Lente</th><th>Cosa non è stato deciso</th><th>La correzione</th><th></th></tr></thead>
+        <tbody id="tabReview"></tbody>
+      </table>
+    </div>
+    <p class="nota v"><b>Seconda passata, sulla versione progettata: approvata.</b> Ha trovato due cose da correggere, sistemate subito: le celle delle vasche erano pulsanti con dentro <code>&lt;header&gt;</code> e <code>&lt;footer&gt;</code> (markup non valido), e le etichette «Fila A» e «Fila B», che servono a orientarsi in cantina, erano sotto il contrasto minimo.</p>
+  </div>
+</section>
+
+<section class="band sez" id="deslop">
+  <div class="wrap">
+    <h2>design-deslop toglie i segni del generato in un passaggio, senza riprogettare</h2>
+    <p class="intro">Due passate: prima lo sguardo d’insieme (punto focale, gerarchia, ritmo, colore, bordi), poi le righe di codice. Le modifiche sono chirurgiche e il comportamento resta lo stesso. Il risultato è la versione «Ripulita» del visore.</p>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Cosa</th><th>Prima</th><th>Dopo</th></tr></thead>
+        <tbody id="tabDeslop"></tbody>
+      </table>
+    </div>
+    <p class="nota"><b>Il limite è voluto.</b> deslop non inventa una direzione: Inter e il viola restano, perché erano lo stile locale. Restano anche la struttura da modello (sidebar, quattro card, grafico, tabella) e la «temperatura media», che è un problema di verità del contenuto, non di stile. La review successiva lo dice: tre bloccanti. <button class="mostra" type="button" data-vai="ripulita">Mostra la ripulita</button></p>
+  </div>
+</section>
+
+<section class="band sez" id="progetto">
+  <div class="wrap">
+    <h2>interface-design riparte dalla persona e dal suo mondo, poi disegna</h2>
+    <p class="intro">Prima di una riga di codice la skill chiede chi usa lo schermo, cosa deve fare e come deve sentirsi; poi esplora il dominio finché trova una firma che possa esistere solo qui.</p>
+    <div class="tre">
+      <div><h3>Chi</h3><p>Il cantiniere alle 6:40. Stivali bagnati, tablet appeso al muro, cantina in penombra. Cinque minuti fa ha toccato le vasche con la mano; fra cinque sarà sulla scala con il follatore.</p></div>
+      <div><h3>Cosa deve fare</h3><p>Decidere da quale vasca cominciare. Poi spuntare il lavoro della mattina e annotare una lettura senza togliersi i guanti.</p></div>
+      <div><h3>Come deve sentirsi</h3><p>Come la lavagnetta di gesso appesa alla vasca: quieta, leggibile da un metro e mezzo, esatta. Non «pulita e moderna».</p></div>
+    </div>
+    <div class="esplora">
+      <div><h3>Dominio</h3><div class="parole" id="parole"></div></div>
+      <div><h3>Mondo di colore</h3><div class="campioni" id="campioni"></div></div>
+      <div><h3>Firma</h3><div class="firma"><p>La curva della densità che scende verso il secco, una per vasca, sulla stessa scala e allineata al giorno di fermentazione, con la curva attesa in filigrana. Qui la vasca 9: si è fermata a 1019, sopra l’attesa.</p><div class="mini"><svg id="mini" aria-label="Curva della vasca 9 rispetto a quella attesa"></svg></div></div></div>
+      <div><h3>Default rifiutati</h3><ul class="rifiuti" id="rifiuti"></ul></div>
+    </div>
+    <h3 style="margin-bottom:12px">Il punto di controllo, scritto prima di ogni componente</h3>
+    <div class="codice"><button class="copia" type="button" data-copia="checkpoint">Copia</button><pre id="checkpoint">Intent:     il cantiniere alle 6:40, tablet a parete, cantina in penombra; decidere da quale vasca cominciare
+Hierarchy:  vince la vasca che ha bisogno di lui adesso: stencil 88px, temperatura 60px,
+            unica superficie calda dello schermo, in alto a sinistra, con l’azione dentro
+Palette:    lavagna e gesso; mosto e paglierino solo per rosso e bianco; brace solo per l’urgenza
+Depth:      solo righe di gesso a bassa opacità: su fondo scuro le ombre non si leggono
+Surfaces:   lavagna 10% → 13% → 16% di luminosità, una sola tinta
+Typography: Big Shoulders Stencil per i numeri delle vasche, Atkinson Hyperlegible Next per leggere
+            da lontano, Atkinson Hyperlegible Mono per le letture
+Spacing:    base 4px; 12–16 nei pannelli, 24 tra le zone</pre></div>
+  </div>
+</section>
+
+<section class="band sez" id="controlli">
+  <div class="wrap">
+    <h2>I quattro controlli della skill, da fare qui sopra</h2>
+    <p class="intro">Prima di mostrare il lavoro, interface-design lo mette alla prova. Tre controlli si possono fare nel visore con un clic; il quarto si legge.</p>
+    <div class="controlli">
+      <div><h3>Scambio</h3><p>Metti Inter al posto dei caratteri scelti. Sulla generata non cambia nulla: Inter era già il default. Sulla progettata le vasche perdono lo stencil e la cantina diventa un gestionale qualunque.</p><button class="azione" type="button" data-prova="scambio">Prova lo scambio</button></div>
+      <div><h3>Strizza gli occhi</h3><p>Sfocata, la generata mostra solo la sidebar viola e il pulsante «+ Nuova vasca». La progettata mostra la vasca 7, la sua temperatura e l’azione da fare.</p><button class="azione" type="button" data-prova="strizza">Sfoca il confronto</button></div>
+      <div><h3>Firma</h3><p>Indica sei punti precisi in cui la firma compare. «L’atmosfera generale» non vale: ogni segno verde è un elemento che altrove non avrebbe senso.</p><button class="azione" type="button" data-prova="firma">Mostra i sei punti</button></div>
+    </div>
+    <h3 style="margin-bottom:4px">Token: leggili ad alta voce</h3>
+    <p class="intro" style="margin-bottom:16px">Chi legge solo i nomi della terza colonna indovina il prodotto.</p>
+    <div class="token" id="token"></div>
+  </div>
+</section>
+
+<section class="band sez" id="memoria">
+  <div class="wrap">
+    <h2>La memoria: le decisioni restano per la prossima sessione</h2>
+    <p class="intro">Alla fine la skill offre di salvare il sistema in <code>.interface-design/system.md</code>. Quando chiederai la pagina delle analisi o il registro delle svinature, si riparte da qui invece che da Inter e viola. Questo è il file salvato per la cantina.</p>
+    <div class="codice"><button class="copia" type="button" data-copia="sistema">Copia</button><pre id="sistema">Caricamento di system.md…</pre></div>
+  </div>
+</section>
+
+<section class="band sez" id="prova">
+  <div class="wrap">
+    <h2>Provalo sul tuo progetto</h2>
+    <p class="intro">Le tre skill si chiamano per nome oppure a parole, per esempio «usa design-review su questa pagina».</p>
+    <ul class="comandi-lista" id="comandiLista"></ul>
+    <p class="piccolo" style="margin-top:24px">I file dell’esempio sono in <code>examples/cantina/</code>: <code>prima.html</code>, <code>ripulita.html</code>, <code>dopo.html</code>, <code>dati.js</code> (gli stessi dati per tutte e tre), <code>segni.js</code> (i segni a matita) e <code>system.md</code>.</p>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap"><p>Cantina, vasche, letture e persone sono di esempio. Le revisioni e le correzioni sono quelle prodotte davvero dalle skill su questi file.</p></div></footer>
+
+<dialog id="grande" aria-labelledby="tGrande">
+  <div class="barra"><span id="tGrande">Versione</span><button type="button" id="chiudiGrande">Chiudi</button></div>
+  <iframe id="fGrande" title="Versione a grandezza naturale"></iframe>
+</dialog>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+
+  const FASI = {
+    prima: {
+      file: 'prima.html', nome: 'Generata', ok: false,
+      verdetto: 'Non approvata', conta: '7 bloccanti · 2 da correggere · 1 nota',
+      didascalia: 'Il prompt da solo: corretto, ordinato, uguale a mille altre dashboard.',
+      items: [
+        { id: '1', sev: 'b', lente: 'Gerarchia', titolo: 'Vince un saluto', perche: 'Il testo più grande dello schermo è «Bentornato, Mario!». Alle 6:40 il cantiniere non cerca un saluto: cerca la vasca che sta scaldando.', fix: 'Il punto focale è la vasca che ha bisogno di lui adesso: numero, temperatura, tendenza e azione, in alto a sinistra.' },
+        { id: '2', sev: 'b', lente: 'Gerarchia', titolo: 'L’allarme è in quattro posti e non vince in nessuno', perche: 'La vasca 7 a 31,2 °C diventa un «2» nella card avvisi, un pallino sulla campanella, una riga del feed e una pillola arancione uguale a quella della 9.', fix: 'Un solo posto, il più forte: l’unica superficie calda dello schermo, con l’azione dentro.' },
+        { id: '3', sev: 'b', lente: 'Composizione e contenuto', titolo: 'Quattro card identiche, numeri che non servono', perche: '«Vasche totali 10» non cambia per tutta la vendemmia, «+12% vs settimana scorsa» non significa niente e la temperatura media (23,1 °C) mescola rossi a 27 °C e bianchi a 15 °C: nasconde proprio i 31,2.', fix: 'Via la fila di KPI: ogni numero sta sulla vasca che descrive, accanto alla sua soglia.' },
+        { id: '4', sev: 'b', lente: 'Colore', titolo: 'Dieci tinte in competizione', perche: 'Ogni vasca ha un colore suo, più viola, rosa, verde e arancio in icone e gradienti. Quando tutto è colorato, il colore non può più dire «attenzione».', fix: 'Il colore significa qualcosa: mosto e paglierino per rosso e bianco, brace solo per l’urgenza.' },
+        { id: '5', sev: 'b', lente: 'Superfici', titolo: 'Un «mondo sidebar» viola', perche: 'Sidebar sfumata in un altro colore, card con bordo e ombra insieme: due profondità e due mondi che spezzano lo spazio.', fix: 'Una superficie e una strategia: righe di gesso a bassa opacità su lavagna.' },
+        { id: '6', sev: 'b', lente: 'Tipografia', titolo: 'Inter di default, gerarchia solo con la dimensione', perche: 'In tabella è tutto a 14px regolare, con i numeri a sinistra e senza cifre tabellari: le densità non si confrontano a colpo d’occhio.', fix: 'Caratteri scelti per un motivo e tre leve per ogni livello: dimensione, peso, colore.' },
+        { id: '7', sev: 'b', lente: 'Stati e struttura', titolo: 'Controlli finti', perche: 'Menu e «Visualizza» sono `<div onclick>`, il focus è spento con `outline:none`, le transizioni sono `all .3s ease-in`: dalla tastiera non si usa niente.', fix: 'Pulsanti e link veri, focus visibile, transizioni su proprietà precise sotto i 300 ms.' },
+        { id: '8', sev: 'r', lente: 'Gerarchia', titolo: 'L’azione più forte è la meno frequente', perche: 'Il pulsante con gradiente e ombra è «+ Nuova vasca», che si usa una volta l’anno.', fix: 'L’azione primaria è quella del momento: «Apri il glicole sulla 7».' },
+        { id: '9', sev: 'r', lente: 'Grafico', titolo: 'La curva non dice quando si arriva', perche: 'Manca la linea del secco (995) e l’asse è in date di calendario: le fermentazioni partono in giorni diversi e non si confrontano.', fix: 'Una piccola curva per vasca, sulla stessa scala, allineata al giorno di fermentazione, con la curva attesa in filigrana.' },
+        { id: '10', sev: 'n', lente: 'Contenuto', titolo: 'Testi di riempimento', perche: '«Mario Rossi», «Esporta CSV», «© 2026 VinoTrack. Tutti i diritti riservati.» in uno strumento interno.', fix: 'Ogni testo dice qualcosa di vero su questa cantina, stamattina.' }
+      ]
+    },
+    ripulita: {
+      file: 'ripulita.html', nome: 'Ripulita', ok: false,
+      verdetto: 'Non approvata', conta: '3 bloccanti · 1 da correggere',
+      didascalia: 'Dopo design-deslop: stessi pezzi, senza i segni del generato.',
+      items: [
+        { id: '1', sev: 'b', lente: 'Composizione', titolo: 'Ancora un modello', perche: 'Sidebar, fila di KPI, grafico, tabella: cambi le etichette e diventa un CRM. Inter e viola sono rimasti, perché deslop non inventa una direzione.', fix: 'Ripartire dal dominio: è il lavoro di interface-design.' },
+        { id: '2', sev: 'b', lente: 'Contenuto', titolo: 'La temperatura media è ancora lì', perche: 'deslop non tocca la verità dei contenuti: 23,1 °C resta un numero che in cantina non esiste.', fix: 'Togliere il numero: non è un problema di stile.' },
+        { id: '3', sev: 'b', lente: 'Compito', titolo: 'Racconta, non dirige', perche: 'Il cantiniere vuole sapere cosa fare e in che ordine. Il piano della mattina (follature, rimontaggi, svinatura) non c’è: c’è solo la cronologia.', fix: 'Una lista «Stamattina» con ore, vasche e spunte.' },
+        { id: '4', sev: 'r', lente: 'Grafico', titolo: 'Più leggibile, forma sbagliata', perche: 'Ora la 7 e la 9 si vedono, ma le curve partono ancora in date diverse e non arrivano a nessuna linea del secco.', fix: 'Piccole curve allineate al giorno di fermentazione.' }
+      ]
+    },
+    dopo: {
+      file: 'dopo.html', nome: 'Progettata', ok: true,
+      verdetto: 'Approvata', conta: 'Sei punti in cui compare la firma',
+      didascalia: 'Dopo interface-design. Prova «Apri il glicole sulla 7», le spunte, o tocca una vasca per registrare una lettura.',
+      items: [
+        { id: '1', sev: 's', lente: 'Firma', titolo: 'Le vasche come stanno in cantina', perche: 'Fila A e fila B, nell’ordine in cui le trovi camminando: lo schermo è una pianta, non una tabella.' },
+        { id: '2', sev: 's', lente: 'Firma', titolo: 'La curva attesa in filigrana', perche: 'Ogni curva corre sopra quella prevista: si vede subito che la 9 si è fermata a 1019 e che la 7 scende troppo in fretta.' },
+        { id: '3', sev: 's', lente: 'Firma', titolo: 'Numeri a stencil', perche: 'Le vasche si chiamano come sono dipinte sull’acciaio: «07» si legge da un metro e mezzo.' },
+        { id: '4', sev: 's', lente: 'Firma', titolo: 'Il secco come traguardo', perche: 'Il tratteggio a 995 è l’arrivo: la 4 è atterrata e si può svinare.' },
+        { id: '5', sev: 's', lente: 'Firma', titolo: 'Il lavoro della mattina', perche: 'Follature, rimontaggi, svinatura, con ore e numeri di vasca: il vocabolario è quello della cantina.' },
+        { id: '6', sev: 's', lente: 'Firma', titolo: 'L’azione parla come il cantiniere', perche: '«Apri il glicole sulla 7», non «Risolvi avviso». Dopo il clic lo stato passa al freddo, con l’annulla.' }
+      ]
+    }
+  };
+
+  const DESLOP = [
+    ['Composizione', [
+      ['Punto focale', 'Saluto a 30px, allarme ridotto a «2»', 'Card «Avviso più urgente» larga il doppio: «Vasca 7 · 31,2 °C»'],
+      ['Gerarchia', 'Quasi tutto a 14px grigio', 'Peso e quattro grigi: `--text` … `--text-4`'],
+      ['Ritmo', 'Quattro card identiche con icona', 'Una card d’avviso e tre statistiche compatte, senza icone'],
+      ['Colore', 'Dieci linee arcobaleno, gradienti, icone colorate', 'Linee grigie; solo la 7 e la 9 in evidenza, con etichetta diretta'],
+      ['Bordi', 'Bordo e ombra su ogni card', 'Un solo anello sottile']
+    ]],
+    ['Token e superfici', [
+      ['Nomi', '`--primary`, `--gray-700`, `--surface-2`', '`--accent`, `--text-2`, `--surface`'],
+      ['Sidebar', 'Gradiente viola, un mondo a parte', 'Stessa tela del contenuto, bordo `rgba`'],
+      ['Raggi', '16px su tutto, pillole incluse', 'Scala 6 / 8 / 12'],
+      ['Stato', '«Attenzione» uguale per la 7 e la 9', '«Troppo calda» in rosso, «Lenta» in ambra']
+    ]],
+    ['Tipografia', [
+      ['Titolo', '30px / 700, spaziatura di default', '20px / 600, −0,015em'],
+      ['Numeri', 'Proporzionali, allineati a sinistra', '`tabular-nums`, allineati a destra, «26,1 °C» con lo spazio']
+    ]],
+    ['Stati e movimento', [
+      ['Focus', '`*:focus{outline:none}`', '`:focus-visible` con anello'],
+      ['Transizioni', '`transition: all .3s ease-in`', 'Proprietà precise, 150 ms, `cubic-bezier(.23,1,.32,1)`'],
+      ['Pressione', 'Nessun riscontro', '`scale(.97)` su `:active`']
+    ]],
+    ['Struttura', [
+      ['Controlli', '`<div onclick>` nel menu e su «Visualizza»', '`<button>` e `<a>` veri'],
+      ['Ricerca', 'Un `<div>` che sembra un campo', '`<input type="search">`'],
+      ['Icone', 'Emoji ovunque', 'Rimosse; due icone SVG dove servono'],
+      ['Spaziatura', '34, 38, 26, 22, 17px', '32, 40, 24, 16px su base 4/8']
+    ]]
+  ];
+
+  const TOKEN = [
+    ['Generata', [['--primary', '#7c3aed'], ['--primary-2', '#ec4899'], ['--gray-50', '#f9fafb'], ['--gray-200', '#e5e7eb'], ['--gray-500', '#6b7280'], ['--gray-700', '#374151'], ['--surface-2', '#ffffff']]],
+    ['Ripulita', [['--canvas', '#f8f8fa'], ['--surface', '#ffffff'], ['--text', '#17171c'], ['--text-3', '#74747f'], ['--border', 'rgba(20,20,40,.08)'], ['--accent', '#7c3aed'], ['--danger', '#d92d20']]],
+    ['Progettata', [['--lavagna', '#151a18'], ['--incavo', '#0f1312'], ['--gesso', '#eceae1'], ['--riga', 'rgba(236,234,225,.09)'], ['--mosto', '#c95b84'], ['--paglierino', '#c9d28f'], ['--brace', '#f0643c'], ['--glicole', '#6cc3e0']]]
+  ];
+
+  const COMANDI = [
+    ['/interface-design', 'Progetta o rifà un’interfaccia partendo dalla persona e dal dominio, poi offre di salvare le decisioni in `.interface-design/system.md`.'],
+    ['/interface-design:design-review', 'Giudica una build con sei lenti e una soglia di approvazione. Non tocca il codice finché non glielo chiedi.'],
+    ['/interface-design:design-deslop', 'Toglie i segni del generato dalle righe cambiate nel branch, senza riprogettare.']
+  ];
+
+  /* Pagella: tacche a matita, a gruppi di cinque */
+  const tacche = (id, n, colore) => {
+    const s = $(id);
+    if (!n) { s.innerHTML = `<path d="M2 13 l6 6 l12 -14" fill="none" stroke="${colore}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`; return; }
+    let h = '', x = 3, seme = 7;
+    const r = () => (seme = seme * 16807 % 2147483647) / 2147483647 - .5;
+    for (let i = 0; i < n; i++) {
+      if (i && i % 5 === 4) { h += `<path d="M${x - 26} 18 L${x + 2} 6" stroke="${colore}" stroke-width="2.2" stroke-linecap="round"/>`; x += 10; continue; }
+      h += `<path d="M${x + r() * 2} 3 L${x + r() * 2} 21" stroke="${colore}" stroke-width="2.2" stroke-linecap="round"/>`;
+      x += 7;
+    }
+    s.innerHTML = h;
+  };
+  tacche('tacche7', 7, 'var(--blu)');
+  tacche('tacche3', 3, 'var(--blu)');
+  tacche('tacche0', 0, 'var(--verde)');
+
+  /* Visore */
+  const frames = { prima: $('f-prima'), ripulita: $('f-ripulita'), dopo: $('f-dopo') };
+  const stato = { fase: 'prima', segni: true, strizza: false, font: false, attivo: null, taglio: 50 };
+  const manda = (f, m) => { try { f.contentWindow.postMessage(m, '*'); } catch (e) {} };
+  const sincronizza = (chiave) => {
+    for (const k in frames) {
+      const on = stato.segni && stato.fase === k;
+      manda(frames[k], { k: 'pins', on, items: FASI[k].items.map(i => ({ id: i.id, sev: i.sev })), active: on ? stato.attivo : null });
+      manda(frames[k], { k: 'swap', on: stato.font });
+    }
+  };
+
+  function scala() {
+    const sc = $('schermo');
+    const k = sc.clientWidth / 1280;
+    sc.style.height = Math.round(800 * k) + 'px';
+    for (const f of Object.values(frames)) f.style.transform = `scale(${k})`;
+  }
+  const ro = new ResizeObserver(scala);
+  ro.observe($('schermo'));
+
+  function taglia() {
+    const v = stato.taglio;
+    frames.prima.style.clipPath = stato.fase === 'confronta' ? `inset(0 ${100 - v}% 0 0)` : '';
+    $('linea').style.left = v + '%';
+  }
+
+  function elenco() {
+    const f = FASI[stato.fase === 'confronta' ? 'dopo' : stato.fase];
+    if (stato.fase === 'confronta') {
+      $('verdetto').className = 'verdetto';
+      $('verdetto').textContent = 'Trascina il taglio';
+      $('conta').textContent = 'A sinistra la generata, a destra la progettata. Stessi dati, stesso schermo. Con le frecce della tastiera si sposta di un passo.';
+      $('elenco').innerHTML = '';
+      return;
+    }
+    $('verdetto').className = 'verdetto ' + (f.ok ? 'si' : 'no');
+    $('verdetto').textContent = f.ok ? 'Approvata' : 'Non approvata';
+    $('conta').textContent = f.conta;
+    $('elenco').innerHTML = f.items.map(i => `<li><button type="button" data-id="${i.id}" aria-current="${stato.attivo === i.id}" class="s-${i.sev}">
+      <span class="tondo">${i.id}</span><span><b>${fmt(i.titolo)}</b><span class="p">${fmt(i.perche)}</span>${i.fix ? `<span class="f"><b>Correzione:</b> ${fmt(i.fix)}</span>` : ''}</span></button></li>`).join('');
+  }
+
+  function vai(fase) {
+    stato.fase = fase;
+    stato.attivo = null;
+    for (const b of document.querySelectorAll('[data-fase]')) b.setAttribute('aria-pressed', b.dataset.fase === fase);
+    const conf = fase === 'confronta';
+    $('schermo').classList.toggle('confronta', conf);
+    for (const k in frames) {
+      const vis = conf ? (k === 'prima' || k === 'dopo') : k === fase;
+      frames[k].classList.toggle('vista', vis);
+      frames[k].tabIndex = vis && !conf ? 0 : -1;
+    }
+    if (conf) frames.dopo.style.zIndex = 0, frames.prima.style.zIndex = 1;
+    $('levaSegni').disabled = conf;
+    $('didascalia').textContent = conf ? 'Trascina sullo schermo, o usa le frecce, per spostare il taglio.' : FASI[fase].didascalia;
+    taglia();
+    elenco();
+    sincronizza();
+  }
+
+  document.querySelectorAll('[data-fase]').forEach(b => b.addEventListener('click', () => vai(b.dataset.fase)));
+  const leva = (id, chiave, dopo) => $(id).addEventListener('click', () => {
+    stato[chiave] = !stato[chiave];
+    $(id).setAttribute('aria-pressed', stato[chiave]);
+    if (dopo) dopo();
+    sincronizza();
+  });
+  leva('levaSegni', 'segni');
+  leva('levaStrizza', 'strizza', () => $('schermo').classList.toggle('strizza', stato.strizza));
+  leva('levaFont', 'font');
+  $('taglio').addEventListener('input', e => { stato.taglio = +e.target.value; taglia(); });
+  $('elenco').addEventListener('click', e => {
+    const b = e.target.closest('button[data-id]');
+    if (!b) return;
+    stato.attivo = stato.attivo === b.dataset.id ? null : b.dataset.id;
+    if (!stato.segni) { stato.segni = true; $('levaSegni').setAttribute('aria-pressed', 'true'); }
+    elenco();
+    sincronizza();
+  });
+
+  window.addEventListener('message', e => {
+    const m = e.data || {};
+    const k = Object.keys(frames).find(x => frames[x].contentWindow === e.source);
+    if (!k) return;
+    if (m.k === 'pronto') sincronizza();
+    if (m.k === 'pin' && k === stato.fase) {
+      stato.attivo = m.id;
+      elenco();
+      sincronizza();
+      const b = document.querySelector(`#elenco button[data-id="${m.id}"]`);
+      if (b) { const l = $('elenco'); l.scrollTop = b.offsetTop - l.offsetTop - 8; }
+    }
+  });
+  for (const f of Object.values(frames)) f.addEventListener('load', sincronizza);
+
+  /* Ingrandisci */
+  $('grandeBtn').addEventListener('click', () => {
+    const k = stato.fase === 'confronta' ? 'dopo' : stato.fase;
+    $('tGrande').textContent = FASI[k].nome + ' · a grandezza naturale';
+    $('fGrande').src = FASI[k].file;
+    $('grande').showModal();
+  });
+  $('chiudiGrande').addEventListener('click', () => $('grande').close());
+  $('grande').addEventListener('close', () => { $('fGrande').src = 'about:blank'; });
+
+  /* Scorciatoie dalle sezioni al visore */
+  const alVisore = () => $('visore').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  const imposta = (chiave, v, id, dopo) => { stato[chiave] = v; $(id).setAttribute('aria-pressed', v); if (dopo) dopo(); };
+  document.addEventListener('click', e => {
+    const p = e.target.closest('[data-prova]');
+    const g = e.target.closest('[data-vai]');
+    const r = e.target.closest('[data-pin-vai]');
+    if (p) {
+      const t = p.dataset.prova;
+      if (t === 'scambio') { vai('dopo'); imposta('font', true, 'levaFont'); }
+      if (t === 'strizza') { vai('confronta'); imposta('strizza', true, 'levaStrizza', () => $('schermo').classList.add('strizza')); }
+      if (t === 'firma') { vai('dopo'); imposta('segni', true, 'levaSegni'); }
+      sincronizza();
+      alVisore();
+    }
+    if (g) { vai(g.dataset.vai); alVisore(); }
+    if (r) { vai('prima'); stato.attivo = r.dataset.pinVai; imposta('segni', true, 'levaSegni'); elenco(); sincronizza(); alVisore(); }
+  });
+
+  /* Tabelle e contenuti */
+  const lenteDi = { b: 'Bloccante', r: 'Da correggere', n: 'Nota' };
+  $('tabReview').innerHTML = FASI.prima.items.map(i => `<tr>
+    <td><span class="tondo s-${i.sev}" title="${lenteDi[i.sev]}">${i.id}</span></td>
+    <td>${esc(i.lente)}<br><span class="piccolo">${lenteDi[i.sev]}</span></td>
+    <td data-l="Cosa non è stato deciso"><b>${fmt(i.titolo)}.</b> ${fmt(i.perche)}</td>
+    <td data-l="La correzione">${fmt(i.fix)}</td>
+    <td><button class="mostra" type="button" data-pin-vai="${i.id}">Mostra</button></td></tr>`).join('');
+
+  $('tabDeslop').innerHTML = DESLOP.map(([cat, righe]) =>
+    `<tr class="cat"><th colspan="3">${esc(cat)}</th></tr>` +
+    righe.map(([c, a, b]) => `<tr><td data-l="Cosa">${esc(c)}</td><td data-l="Prima">${fmt(a)}</td><td data-l="Dopo">${fmt(b)}</td></tr>`).join('')
+  ).join('');
+
+  $('parole').innerHTML = ['vasca', 'mosto', 'cappello di vinacce', 'follatura', 'rimontaggio', 'svinatura', 'densità', 'secco', 'glicole', 'lavagnetta di gesso'].map(p => `<span>${p}</span>`).join('');
+  $('campioni').innerHTML = [['Lavagna', '#151a18'], ['Gesso', '#eceae1'], ['Mosto', '#c95b84'], ['Paglierino', '#c9d28f'], ['Brace', '#f0643c'], ['Gesso giallo', '#f2c94c'], ['Glicole', '#6cc3e0']]
+    .map(([n, c]) => `<div><i style="background:${c}"></i><span>${n}<small>${c}</small></span></div>`).join('');
+  $('rifiuti').innerHTML = [
+    ['Sidebar e quattro KPI', 'Una colonna «Adesso» che dice cosa fare, e la cantina per file'],
+    ['Un grafico con dieci colori', 'Dieci piccole curve sulla stessa scala; il colore dice solo rosso o bianco'],
+    ['Inter su un tema chiaro da ufficio', 'Stencil e Atkinson Hyperlegible su lavagna: si legge da lontano, in penombra, senza abbagliare']
+  ].map(([a, b]) => `<li><s>${a}</s><span aria-hidden="true">→</span><em>${b}</em></li>`).join('');
+
+  $('token').innerHTML = TOKEN.map(([t, l]) => `<div><h3>${t}</h3><ul>${l.map(([n, c]) => `<li><i style="background:${c}"></i>${n}</li>`).join('')}</ul></div>`).join('');
+  $('comandiLista').innerHTML = COMANDI.map(([c, d], i) => `<li><code id="cmd${i}">${c}</code><p>${fmt(d)}</p><button class="copia" type="button" data-copia="cmd${i}">Copia</button></li>`).join('');
+
+  /* La firma, disegnata con i dati veri della vasca 9 */
+  const mini = $('mini');
+  const v9 = [1092, 1089, 1080, 1068, 1056, 1045, 1035, 1027, 1022, 1020, 1019];
+  const disegnaMini = () => {
+    const W = mini.clientWidth, H = mini.clientHeight, m = 12;
+    if (!W) return;
+    const x = t => m + t * (W - m * 2) / 14, y = d => m + (1100 - d) * (H - m * 2) / 110;
+    const f = t => 1 / (1 + Math.exp((t - 4.5) / 1.5));
+    const att = t => 995 + (v9[0] - 995) * (f(t) - f(12)) / (f(0) - f(12));
+    let a = '';
+    for (let t = 0; t <= 14; t += .5) a += (t ? 'L' : 'M') + x(t).toFixed(1) + ',' + y(att(t)).toFixed(1);
+    const p = v9.map((d, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(d).toFixed(1)).join('');
+    mini.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    mini.innerHTML = `<line x1="${m}" x2="${W - m}" y1="${y(995)}" y2="${y(995)}" stroke="rgba(236,234,225,.34)" stroke-dasharray="3 4"/>
+      <path d="${a}" fill="none" stroke="rgba(236,234,225,.16)" stroke-width="6" stroke-linecap="round"/>
+      <path d="${p}" fill="none" stroke="#c95b84" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="${x(10)}" cy="${y(1019)}" r="4" fill="#c95b84"/>`;
+  };
+  const roMini = new ResizeObserver(disegnaMini);
+  roMini.observe(mini);
+
+  /* system.md, letto dal file vero */
+  fetch('system.md').then(r => r.ok ? r.text() : Promise.reject()).then(t => { $('sistema').textContent = t; })
+    .catch(() => { $('sistema').textContent = 'Il file è in examples/cantina/system.md (aprilo da lì: questa pagina non riesce a leggerlo da qui).'; });
+
+  /* Copia */
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-copia]');
+    if (!b) return;
+    const testo = $(b.dataset.copia).textContent;
+    try { await navigator.clipboard.writeText(testo); b.textContent = 'Copiato'; }
+    catch (err) { b.textContent = 'Seleziona e copia'; }
+    setTimeout(() => { b.textContent = 'Copia'; }, 1800);
+  });
+
+  vai('prima');
+  scala();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cantina · Vendemmia 2026</title>
+<!-- Versione "progettata": lo stesso brief ripensato con /interface-design.
+Intent:     il cantiniere alle 6:40, stivali bagnati, tablet a parete in una cantina in penombra.
+            Deve decidere da quale vasca cominciare. Deve sembrare la lavagnetta di gesso appesa
+            alla vasca: quieta, leggibile da un metro e mezzo, esatta.
+Hierarchy:  vince la vasca che ha bisogno di lui adesso. Numero a stencil di 88px, temperatura
+            di 60px, unica superficie calda dello schermo, in alto a sinistra, con l'azione.
+Palette:    lavagna e gesso; mosto e paglierino solo per le curve (rosso / bianco);
+            brace solo per l'urgenza; gesso giallo per l'attenzione; glicole per il freddo.
+Depth:      solo righe di gesso a bassa opacità: su fondo scuro le ombre non si leggono.
+Surfaces:   lavagna 10% → 13% → 16% di luminosità, una sola tinta.
+Typography: Big Shoulders Stencil per i numeri delle vasche, come dipinti sull'acciaio;
+            Atkinson Hyperlegible Next per leggere da lontano con poca luce;
+            Atkinson Hyperlegible Mono per le letture, come sul display dello strumento.
+Spacing:    base 4px, densità da banco di lavoro: 12–16 nei pannelli, 24 tra le zone. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500;600&family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=Big+Shoulders+Stencil:wght@700;800&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --lavagna:#151a18;
+  --lavagna-2:#1b211f;
+  --lavagna-3:#232a27;
+  --incavo:#0f1312;
+  --gesso:#eceae1;
+  --gesso-2:rgba(236,234,225,.74);
+  --gesso-3:rgba(236,234,225,.54);
+  --gesso-4:rgba(236,234,225,.34);
+  --riga:rgba(236,234,225,.09);
+  --riga-2:rgba(236,234,225,.17);
+  --mosto:#c95b84;
+  --paglierino:#c9d28f;
+  --brace:#f0643c;
+  --brace-fondo:rgba(240,100,60,.09);
+  --gesso-giallo:#f2c94c;
+  --glicole:#6cc3e0;
+  --glicole-fondo:rgba(108,195,224,.08);
+  --stencil:'Big Shoulders Stencil',Impact,sans-serif;
+  --testo:'Atkinson Hyperlegible Next',system-ui,sans-serif;
+  --lettura:'Atkinson Hyperlegible Mono',ui-monospace,monospace;
+  --esce:cubic-bezier(.23,1,.32,1);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--lavagna);color:var(--gesso);font:15px/1.45 var(--testo);display:flex;flex-direction:column}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gesso);outline-offset:2px}
+h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
+.n{font-family:var(--lettura);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Barra */
+.barra{display:flex;align-items:center;gap:24px;padding:0 24px;height:60px;border-bottom:1px solid var(--riga);flex-shrink:0}
+.barra h1{font-size:19px;letter-spacing:-.01em;white-space:nowrap}
+.barra h1 span{color:var(--gesso-3);font-weight:500}
+.schede{display:flex;gap:4px;margin-right:auto}
+.schede button{background:none;border:0;padding:0 12px;height:44px;border-radius:8px;color:var(--gesso-3);font-weight:500;cursor:pointer;transition:color .15s var(--esce),background-color .15s var(--esce)}
+.schede button:hover{color:var(--gesso);background:var(--lavagna-2)}
+.schede button[aria-current]{color:var(--gesso);box-shadow:inset 0 -2px 0 var(--gesso);border-radius:0}
+.ora{color:var(--gesso-3);font-size:13px;text-align:right;line-height:1.3}
+.ora b{display:block;color:var(--gesso-2);font-weight:500;font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--riga-2);background:none;font-weight:700;cursor:pointer;white-space:nowrap;transition:background-color .15s var(--esce),transform .12s var(--esce)}
+.btn:hover{background:var(--lavagna-3)}
+.btn:active{transform:scale(.97)}
+.btn.pieno{background:var(--gesso);color:var(--lavagna);border-color:var(--gesso)}
+.btn.pieno:hover{background:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* Piano */
+.piano{flex:1;display:grid;grid-template-columns:400px minmax(0,1fr);gap:24px;padding:24px;min-height:0}
+.colonna{display:flex;flex-direction:column;gap:24px;min-height:0}
+.etichetta{font-size:15px;font-weight:500;color:var(--gesso-3);margin-bottom:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}
+.etichetta small{font-size:13px;color:var(--gesso-3);font-weight:400}
+.legenda i{display:inline-block;width:14px;height:3px;border-radius:2px;margin:0 6px 3px 4px;vertical-align:middle}
+.legenda .lr{background:var(--mosto)}.legenda .lb{background:var(--paglierino)}.legenda .la{height:5px;background:rgba(236,234,225,.18)}
+
+/* Adesso: il punto focale */
+.adesso{border-radius:14px;padding:20px;background:var(--brace-fondo);box-shadow:inset 0 0 0 1px rgba(240,100,60,.38);transition:background-color .2s var(--esce),box-shadow .2s var(--esce)}
+.adesso.freddo{background:var(--glicole-fondo);box-shadow:inset 0 0 0 1px rgba(108,195,224,.32)}
+.adesso.attesa{background:var(--lavagna-2);box-shadow:inset 0 0 0 1px var(--riga-2)}
+.chi{display:flex;gap:16px;align-items:flex-end}
+.chi .num{font:800 88px/.8 var(--stencil);letter-spacing:-.01em}
+.chi p{margin:0 0 4px;color:var(--gesso-2)}
+.chi p b{display:block;color:var(--gesso);font-size:19px}
+.temp{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:20px 0 4px}
+.temp .n{font:700 60px/.9 var(--testo);font-variant-numeric:tabular-nums;color:var(--brace);letter-spacing:-.02em}
+.temp .n small{font-size:24px;letter-spacing:0;margin-left:4px}
+.freddo .temp .n{color:var(--glicole)}
+.attesa .temp .n{color:var(--gesso)}
+#spark{width:160px;height:60px;flex-shrink:0}
+.sale{margin:0;color:var(--gesso-2)}
+.sale .n,.perche .n,.chi .n{font-family:var(--testo);font-weight:700;color:var(--gesso)}
+.perche{margin:12px 0 20px;color:var(--gesso-3);font-size:14px;text-wrap:pretty}
+.azioni{display:flex;gap:8px;flex-wrap:wrap}
+.azioni .pieno{flex:1}
+
+/* Stamattina */
+.lavori{flex:1;min-height:0;display:flex;flex-direction:column}
+.lista{list-style:none;margin:0;padding:0;overflow:auto;border-top:1px solid var(--riga)}
+.lista.scorre{-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),transparent);mask-image:linear-gradient(#000 calc(100% - 40px),transparent)}
+.lista li{display:grid;grid-template-columns:48px minmax(0,1fr) 44px;gap:12px;align-items:center;padding:4px 0;border-bottom:1px solid var(--riga)}
+.lista .n{color:var(--gesso-3);font-size:14px;align-self:start;padding-top:3px}
+.lista .avviso .n{color:var(--gesso-giallo)}
+.lista b{font-weight:700;margin-right:8px}
+.lista .vv{font:700 17px/1 var(--stencil);color:var(--gesso-2);letter-spacing:.02em;word-spacing:4px}
+.lista p{margin:0;color:var(--gesso-3);font-size:13px;line-height:1.35}
+.lista .fatto b,.lista .fatto .vv,.lista .fatto p{color:var(--gesso-4);text-decoration:line-through;text-decoration-color:var(--gesso-4)}
+.spunta{position:relative;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
+.spunta input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.spunta i{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--riga-2);display:grid;place-items:center;transition:background-color .15s var(--esce),border-color .15s var(--esce)}
+.spunta:hover i{border-color:var(--gesso-3)}
+.spunta input:checked+i{background:var(--gesso);border-color:var(--gesso)}
+.spunta input:checked+i::after{content:'';width:10px;height:5px;border:2px solid var(--lavagna);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.spunta input:focus-visible+i{outline:2px solid var(--gesso);outline-offset:3px}
+
+/* La cantina */
+.cantina{display:flex;flex-direction:column;min-height:0}
+.fila{display:grid;grid-template-columns:28px repeat(5,minmax(0,1fr));gap:12px;flex:1;min-height:0}
+.fila+.fila{margin-top:12px}
+.fila>span{writing-mode:vertical-rl;transform:rotate(180deg);font:700 15px/1 var(--stencil);letter-spacing:.12em;color:var(--gesso-3);text-align:center;border-left:1px solid var(--riga);padding-left:8px}
+.vasca{display:flex;flex-direction:column;text-align:left;padding:12px;border-radius:10px;border:0;background:var(--lavagna-2);box-shadow:inset 0 0 0 1px var(--riga);cursor:pointer;min-height:0;transition:background-color .15s var(--esce),box-shadow .15s var(--esce),transform .12s var(--esce)}
+.vasca:hover{background:var(--lavagna-3)}
+.vasca:active{transform:scale(.98)}
+.vasca.caldo{box-shadow:inset 0 0 0 1.5px var(--brace)}
+.vasca.freddo{box-shadow:inset 0 0 0 1.5px var(--glicole)}
+.vasca .cima{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.vasca .num{font:800 38px/.85 var(--stencil)}
+.vasca .g{font-size:13px;color:var(--gesso-3);white-space:nowrap}
+.vasca .vit{display:block;margin:6px 0 0;font-size:13px;color:var(--gesso-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vasca .d{font:600 30px/1.1 var(--lettura);letter-spacing:-.02em;margin-top:4px}
+.vasca.secca .d{color:var(--gesso-3)}
+.curva{display:block;flex:1;min-height:56px;width:100%;margin:4px 0}
+.vasca .piedi{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--gesso-3)}
+.vasca .piedi .n{color:var(--gesso-2)}
+.caldo .piedi .n{color:var(--brace);font-weight:600}
+.freddo .piedi .n{color:var(--glicole)}
+.segnale{display:block;font-size:13px;font-weight:700;margin-top:2px;min-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-caldo{color:var(--brace)}.s-lenta{color:var(--gesso-giallo)}.s-secca,.s-quasi{color:var(--gesso-2)}.s-freddo{color:var(--glicole)}
+
+/* Dialogo e avvisi */
+dialog{border:0;padding:0;border-radius:14px;background:var(--lavagna-2);color:var(--gesso);box-shadow:inset 0 0 0 1px var(--riga-2);width:min(520px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(8,10,9,.72)}
+dialog[open]{animation:entra .2s var(--esce)}
+@keyframes entra{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+form{padding:24px;display:flex;flex-direction:column;gap:20px}
+form h2{font-size:24px;letter-spacing:-.01em}
+fieldset{border:0;margin:0;padding:0}
+legend,label{display:block;font-weight:500;color:var(--gesso-2);margin-bottom:8px}
+.scegli{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.scegli label{margin:0;position:relative}
+.scegli input{position:absolute;opacity:0;inset:0;margin:0}
+.scegli span{display:grid;place-items:center;height:52px;border-radius:8px;background:var(--incavo);box-shadow:inset 0 0 0 1px var(--riga);font:800 24px/1 var(--stencil);color:var(--gesso-2);cursor:pointer;transition:background-color .15s var(--esce),color .15s var(--esce)}
+.scegli input:checked+span{background:var(--gesso);color:var(--lavagna)}
+.scegli input:focus-visible+span{outline:2px solid var(--gesso);outline-offset:2px}
+.campi{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.campo{position:relative}
+.campo input{width:100%;height:52px;border-radius:8px;border:0;background:var(--incavo);box-shadow:inset 0 0 0 1px var(--riga-2);color:var(--gesso);font:600 20px var(--lettura);padding:0 56px 0 12px}
+.campo input:focus{outline:2px solid var(--gesso);outline-offset:1px}
+.campo input[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--brace)}
+.campo em{position:absolute;right:12px;bottom:15px;font-style:normal;color:var(--gesso-3);font-size:14px}
+.errore{margin:6px 0 0;font-size:13px;color:var(--brace);min-height:18px}
+.prima{margin:0;font-size:13px;color:var(--gesso-3)}
+.piede{display:flex;justify-content:flex-end;gap:8px}
+.avviso-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,8px);opacity:0;display:flex;align-items:center;gap:16px;padding:8px 8px 8px 16px;border-radius:10px;background:var(--gesso);color:var(--lavagna);font-weight:500;pointer-events:none;transition:opacity .2s var(--esce),transform .2s var(--esce);max-width:calc(100vw - 32px);z-index:10}
+.avviso-toast.su{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.avviso-toast .btn{height:36px;border-color:rgba(21,26,24,.2)}
+.avviso-toast .btn:hover{background:rgba(21,26,24,.08)}
+.campione{position:fixed;right:12px;bottom:8px;font-size:12px;color:var(--gesso-4);margin:0}
+
+@media (max-width:1100px){
+  .piano{grid-template-columns:minmax(0,1fr)}
+  .colonna{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  .cantina{min-height:640px}
+}
+@media (max-width:700px){
+  body{height:auto}
+  .barra{flex-wrap:wrap;height:auto;padding:12px 16px;gap:8px 16px}
+  .schede{order:3;width:100%;overflow-x:auto}
+  .ora{display:none}
+  .piano{padding:16px;gap:24px}
+  .colonna{display:flex}
+  .chi .num{font-size:72px}
+  .temp .n{font-size:48px}
+  .cantina{min-height:0}
+  .fila{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fila>span{grid-column:1/-1;writing-mode:horizontal-tb;transform:none;text-align:left;border:0;border-bottom:1px solid var(--riga);padding:0 0 4px}
+  .vasca{min-height:200px}
+  .campione{position:static;padding:0 16px 16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:0s!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="barra">
+  <h1>Vendemmia 2026 <span>· giorno <span id="giorno">14</span></span></h1>
+  <nav class="schede" aria-label="Sezioni">
+    <button type="button" aria-current="page">Vasche</button>
+    <button type="button" data-fuori>Lavori</button>
+    <button type="button" data-fuori>Analisi</button>
+    <button type="button" data-fuori>Registro</button>
+  </nav>
+  <p class="ora"><b class="n" id="adessoOra">06:40</b><span id="lettura"></span></p>
+  <button class="btn" type="button" id="apriLettura">Registra lettura</button>
+</header>
+
+<main class="piano">
+  <div class="colonna">
+    <section aria-labelledby="tAdesso">
+      <h2 class="etichetta" id="tAdesso">Adesso</h2>
+      <div class="adesso" id="adesso" aria-live="polite"></div>
+    </section>
+    <section class="lavori" aria-labelledby="tLavori" data-pin="5">
+      <h2 class="etichetta" id="tLavori">Stamattina <small id="contaLavori"></small></h2>
+      <ul class="lista" id="lista"></ul>
+    </section>
+  </div>
+
+  <section class="cantina" aria-labelledby="tCantina">
+    <h2 class="etichetta" id="tCantina">La cantina <small class="legenda">Densità in g/L verso il secco (995, tratteggio) · <i class="lr"></i>rosso <i class="lb"></i>bianco · <i class="la"></i>curva attesa</small></h2>
+    <div class="fila" id="filaA"></div>
+    <div class="fila" id="filaB"></div>
+  </section>
+</main>
+<p class="campione">Dati di esempio</p>
+
+<dialog id="dlg" aria-labelledby="tDlg">
+  <form id="modulo" novalidate>
+    <h2 id="tDlg">Registra lettura</h2>
+    <fieldset>
+      <legend>Vasca</legend>
+      <div class="scegli" id="scegli"></div>
+    </fieldset>
+    <div class="campi">
+      <div>
+        <label for="fDens">Densità</label>
+        <div class="campo"><input id="fDens" name="dens" inputmode="numeric" autocomplete="off" aria-describedby="eDens"><em>g/L</em></div>
+        <p class="errore" id="eDens"></p>
+      </div>
+      <div>
+        <label for="fTemp">Temperatura</label>
+        <div class="campo"><input id="fTemp" name="temp" inputmode="decimal" autocomplete="off" aria-describedby="eTemp"><em>°C</em></div>
+        <p class="errore" id="eTemp"></p>
+      </div>
+    </div>
+    <p class="prima" id="precedente"></p>
+    <div class="piede">
+      <button class="btn" type="button" id="annulla">Annulla</button>
+      <button class="btn pieno" type="submit" id="salva" disabled>Salva lettura</button>
+    </div>
+  </form>
+</dialog>
+<div class="avviso-toast" id="toast" role="status"><span id="toastTesto"></span><button class="btn" type="button" id="toastAzione">Annulla</button></div>
+
+<script src="dati.js"></script>
+<script>
+{
+  const C = window.CANTINA;
+  const V = C.vasche;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const due = n => String(n).padStart(2, '0');
+  const dec = (n, d = 1) => n.toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const T = v => v.tt[v.tt.length - 1];
+  const D = v => v.d[v.d.length - 1];
+  const G = v => v.d.length - 1;
+
+  /* Orologio dell'esempio: parte dalle 06:40 di mercoledì 7 ottobre e avanza col tempo reale. */
+  const avvio = Date.now();
+  const oraEsempio = (piu = 0) => {
+    const m = 6 * 60 + 40 + Math.floor((Date.now() - avvio) / 60000) + piu;
+    return due(Math.floor(m / 60) % 24) + ':' + due(m % 60);
+  };
+
+  const stato = { glicole: null, alle: null, fatti: new Set(), toastUndo: null };
+  const statoVasca = v => (v.n === 7 && stato.glicole === 'aperto') ? 'freddo' : C.stato(v);
+
+  /* Curva attesa: una logistica dal pigiato al secco, più lenta per i bianchi fermentati a freddo. */
+  const attesa = (v, t) => {
+    const p = v.tipo === 'bianco' ? { m: 8, k: 2.5, fine: 20 } : { m: 4.5, k: 1.5, fine: 12 };
+    const f = x => 1 / (1 + Math.exp((x - p.m) / p.k));
+    return C.secco + (v.d[0] - C.secco) * (f(t) - f(p.fine)) / (f(0) - f(p.fine));
+  };
+
+  const testi = {
+    caldo: v => 'Troppo calda',
+    freddo: v => 'Glicole aperto',
+    lenta: v => 'Lenta, −' + (v.d[G(v) - 2] - D(v)) + ' in 2 gg',
+    secca: v => 'Secca · da svinare',
+    quasi: v => 'Quasi secca',
+    ok: v => ''
+  };
+
+  function cella(v) {
+    const s = statoVasca(v);
+    const pin = v.n === 9 ? ' data-pin="2"' : v.n === 4 ? ' data-pin="4"' : '';
+    return `<button type="button" class="vasca ${s}" data-n="${v.n}"${pin} aria-label="Vasca ${v.n}, ${esc(v.vitigno)}, densità ${D(v)}, ${dec(T(v))} gradi. Registra una lettura">
+      <span class="cima"><span class="num">${due(v.n)}</span><span class="g">giorno ${G(v)}</span></span>
+      <span class="vit">${esc(v.vitigno)}</span>
+      <span class="d n">${D(v)}</span>
+      <span class="segnale s-${s}">${testi[s](v)}</span>
+      <svg class="curva" data-n="${v.n}" aria-hidden="true"></svg>
+      <span class="piedi"><span class="n">${dec(T(v))} °C</span><span>${v.hl} hl</span></span>
+    </button>`;
+  }
+
+  function disegnaCurve() {
+    for (const s of document.querySelectorAll('.curva')) {
+      const v = V.find(x => x.n === +s.dataset.n);
+      const W = s.clientWidth, H = s.clientHeight;
+      if (!W || !H) continue;
+      const top = 1100, bot = 990, giorni = 14, m = 4;
+      const x = t => m + t * (W - m * 2) / giorni;
+      const y = d => m + (top - d) * (H - m * 2) / (top - bot);
+      const colore = statoVasca(v) === 'caldo' ? 'var(--brace)' : v.tipo === 'bianco' ? 'var(--paglierino)' : 'var(--mosto)';
+      let rif = '';
+      for (let t = 0; t <= giorni; t += .5) rif += (t ? 'L' : 'M') + x(t).toFixed(1) + ',' + y(attesa(v, t)).toFixed(1);
+      const vera = v.d.map((d, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(d).toFixed(1)).join('');
+      const ux = x(G(v)), uy = y(D(v));
+      s.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      s.innerHTML =
+        `<line x1="${m}" x2="${W - m}" y1="${y(C.secco)}" y2="${y(C.secco)}" stroke="var(--gesso-4)" stroke-dasharray="3 4"/>` +
+        `<path d="${rif}" fill="none" stroke="var(--gesso)" stroke-opacity=".14" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` +
+        `<path d="${vera}" fill="none" stroke="${colore}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` +
+        `<circle cx="${ux}" cy="${uy}" r="7" fill="${colore}" fill-opacity=".2"/><circle cx="${ux}" cy="${uy}" r="3" fill="${colore}"/>`;
+    }
+  }
+
+  function disegnaSpark(v) {
+    const s = $('spark');
+    if (!s) return;
+    const W = s.clientWidth, H = s.clientHeight, m = 6;
+    const lo = 27.5, hi = 32, soglia = C.soglie[v.tipo].allarme;
+    const x = i => m + i * (W - m * 2) / (v.tt.length - 1);
+    const y = t => m + (hi - t) * (H - m * 2) / (hi - lo);
+    const col = stato.glicole === 'aperto' ? 'var(--glicole)' : stato.glicole === 'rimandato' ? 'var(--gesso)' : 'var(--brace)';
+    const p = v.tt.map((t, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(t).toFixed(1)).join('');
+    s.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    s.innerHTML =
+      `<line x1="0" x2="${W}" y1="${y(soglia)}" y2="${y(soglia)}" stroke="var(--gesso-3)" stroke-dasharray="3 4"/>` +
+      `<text x="0" y="${y(soglia) - 5}" fill="var(--gesso-3)" font-size="12" font-family="var(--lettura)">${soglia}°</text>` +
+      `<path d="${p}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>` +
+      `<circle cx="${x(v.tt.length - 1)}" cy="${y(T(v))}" r="4" fill="${col}"/>`;
+  }
+
+  function adesso() {
+    const v = V.find(x => x.n === 7);
+    const box = $('adesso');
+    const salita = T(v) - v.tt[0];
+    box.className = 'adesso' + (stato.glicole === 'aperto' ? ' freddo' : stato.glicole === 'rimandato' ? ' attesa' : '');
+    let riga, perche, azioni;
+    if (stato.glicole === 'aperto') {
+      riga = `Glicole aperto alle <span class="n">${stato.alle}</span>`;
+      perche = `Ricontrolla alle <span class="n">${stato.ricontrollo}</span>: dovrebbe scendere sotto i 29 °C entro un’ora.`;
+      azioni = `<button class="btn" type="button" id="chiudiGlicole">Annulla: chiudi il glicole</button>`;
+    } else if (stato.glicole === 'rimandato') {
+      riga = `Rimandato: ti richiamo alle <span class="n">${stato.ricontrollo}</span>`;
+      perche = 'Nel frattempo continua a salire. Se sei già davanti alla vasca, apri ora.';
+      azioni = `<button class="btn pieno" type="button" id="apriGlicole">Apri il glicole sulla 7</button><button class="btn" type="button" id="annullaRinvio">Annulla rinvio</button>`;
+    } else {
+      riga = `<span class="n">+${dec(salita)} °C</span> nelle ultime 4 ore · soglia ${C.soglie[v.tipo].allarme} °C`;
+      perche = 'Sopra i 30 °C i lieviti soffrono: rischio di arresto e di aromi cotti. La densità scende più in fretta del previsto.';
+      azioni = `<button class="btn pieno" type="button" id="apriGlicole">Apri il glicole sulla 7</button><button class="btn" type="button" id="rimanda">Rimanda 15 min</button>`;
+    }
+    box.innerHTML = `
+      <div class="chi"><span class="num" data-pin="3">${due(v.n)}</span><p><b>${esc(v.vitigno)}</b>${v.hl} hl · giorno ${G(v)} · densità <span class="n">${D(v)}</span></p></div>
+      <div class="temp"><span class="n">${dec(T(v))}<small>°C</small></span><svg id="spark" aria-hidden="true"></svg></div>
+      <p class="sale">${riga}</p>
+      <p class="perche">${perche}</p>
+      <div class="azioni" data-pin="6">${azioni}</div>`;
+    disegnaSpark(v);
+    const on = (id, fn) => { const b = $(id); if (b) b.addEventListener('click', fn); };
+    on('apriGlicole', () => {
+      const prima = stato.glicole;
+      Object.assign(stato, { glicole: 'aperto', alle: oraEsempio(), ricontrollo: oraEsempio(30) });
+      tutto();
+      toast('Glicole aperto sulla vasca 7', () => { stato.glicole = prima; tutto(); });
+    });
+    on('rimanda', () => {
+      Object.assign(stato, { glicole: 'rimandato', ricontrollo: oraEsempio(15) });
+      tutto();
+    });
+    on('annullaRinvio', () => { stato.glicole = null; tutto(); });
+    on('chiudiGlicole', () => { stato.glicole = null; tutto(); toast('Glicole chiuso sulla vasca 7'); });
+  }
+
+  function lavori() {
+    const ul = $('lista');
+    ul.innerHTML = C.lavori.map((l, i) => {
+      const fatto = stato.fatti.has(i);
+      return `<li class="${l.avviso ? 'avviso ' : ''}${fatto ? 'fatto' : ''}">
+        <span class="n">${l.ora}</span>
+        <div><b>${esc(l.cosa)}</b><span class="vv">${l.vasche.map(due).join(' ')}</span><p>${esc(l.nota)}</p></div>
+        <label class="spunta"><input type="checkbox" data-i="${i}" ${fatto ? 'checked' : ''} aria-label="${esc(l.cosa)} delle ${l.ora}, fatto"><i></i></label>
+      </li>`;
+    }).join('');
+    sfuma();
+    const resta = C.lavori.length - stato.fatti.size;
+    $('contaLavori').textContent = resta ? resta + ' da fare' : 'tutto fatto';
+  }
+
+  function sfuma() {
+    const ul = $('lista');
+    ul.classList.toggle('scorre', ul.scrollTop + ul.clientHeight < ul.scrollHeight - 4);
+  }
+  $('lista').addEventListener('scroll', sfuma);
+
+  function cantina() {
+    $('filaA').innerHTML = '<span>Fila A</span>' + V.filter(v => v.fila === 'A').map(cella).join('');
+    $('filaB').innerHTML = '<span>Fila B</span>' + V.filter(v => v.fila === 'B').map(cella).join('');
+    $('filaA').firstElementChild.setAttribute('data-pin', '1');
+    disegnaCurve();
+  }
+
+  function tutto() {
+    adesso();
+    lavori();
+    cantina();
+    $('lettura').textContent = 'Letture delle ' + C.oggi.lettura + ' · ' + C.oggi.letturista;
+  }
+
+  /* Avvisi con annulla */
+  let tempo;
+  function toast(testo, undo) {
+    $('toastTesto').textContent = testo;
+    stato.toastUndo = undo || null;
+    $('toastAzione').hidden = !undo;
+    $('toast').classList.add('su');
+    clearTimeout(tempo);
+    tempo = setTimeout(() => $('toast').classList.remove('su'), 5000);
+  }
+  $('toastAzione').addEventListener('click', () => {
+    if (stato.toastUndo) stato.toastUndo();
+    stato.toastUndo = null;
+    $('toast').classList.remove('su');
+  });
+
+  /* Registra lettura */
+  const dlg = $('dlg');
+  $('scegli').innerHTML = V.map(v => `<label><input type="radio" name="vasca" value="${v.n}" aria-label="Vasca ${v.n}, ${esc(v.vitigno)}"><span>${due(v.n)}</span></label>`).join('');
+  const scelta = () => { const r = document.querySelector('input[name=vasca]:checked'); return r ? V.find(v => v.n === +r.value) : null; };
+  const leggiNumero = s => parseFloat(String(s).replace(',', '.'));
+  function controlla(mostra) {
+    const v = scelta();
+    const d = leggiNumero($('fDens').value), t = leggiNumero($('fTemp').value);
+    const eD = !$('fDens').value ? '' : (isNaN(d) || d < 985 || d > 1130) ? 'Fuori scala: il mosto sta tra 985 e 1130.' : '';
+    const eT = !$('fTemp').value ? '' : (isNaN(t) || t < 5 || t > 40) ? 'Fuori scala: tra 5 e 40 °C.' : '';
+    if (mostra) {
+      $('eDens').textContent = eD; $('fDens').setAttribute('aria-invalid', !!eD);
+      $('eTemp').textContent = eT; $('fTemp').setAttribute('aria-invalid', !!eT);
+    }
+    $('precedente').textContent = v ? `Ultima lettura della ${v.n}: ${D(v)} g/L, ${dec(T(v))} °C alle ${C.oggi.lettura}.` : 'Scegli la vasca che hai davanti.';
+    const ok = v && $('fDens').value && $('fTemp').value && !eD && !eT;
+    $('salva').disabled = !ok;
+    return ok ? { v, d: Math.round(d), t: Math.round(t * 10) / 10 } : null;
+  }
+  function apri(n) {
+    $('modulo').reset();
+    for (const id of ['eDens', 'eTemp']) $(id).textContent = '';
+    for (const id of ['fDens', 'fTemp']) $(id).removeAttribute('aria-invalid');
+    if (n) document.querySelector(`input[name=vasca][value="${n}"]`).checked = true;
+    controlla(false);
+    dlg.showModal();
+    (n ? $('fDens') : document.querySelector('input[name=vasca]')).focus();
+  }
+  $('apriLettura').addEventListener('click', () => apri());
+  $('annulla').addEventListener('click', () => dlg.close());
+  $('modulo').addEventListener('input', () => controlla(false));
+  $('modulo').addEventListener('focusout', () => controlla(true));
+  $('modulo').addEventListener('submit', e => {
+    e.preventDefault();
+    const r = controlla(true);
+    if (!r) return;
+    const { v, d, t } = r;
+    const vecchio = { d: v.d.slice(), tt: v.tt.slice() };
+    v.d[v.d.length - 1] = d;
+    v.tt = v.tt.slice(1).concat(t);
+    dlg.close();
+    tutto();
+    toast(`Vasca ${v.n}: ${d} g/L, ${dec(t)} °C salvata`, () => { v.d = vecchio.d; v.tt = vecchio.tt; tutto(); });
+  });
+
+  document.addEventListener('click', e => {
+    const c = e.target.closest('.vasca');
+    if (c) apri(+c.dataset.n);
+    const f = e.target.closest('[data-fuori]');
+    if (f) toast(f.textContent + ': fuori da questo esempio');
+  });
+  document.addEventListener('change', e => {
+    const i = e.target.dataset && e.target.dataset.i;
+    if (i === undefined) return;
+    if (e.target.checked) stato.fatti.add(+i); else stato.fatti.delete(+i);
+    lavori();
+    const box = document.querySelector(`input[data-i="${i}"]`);
+    if (box) box.focus();
+  });
+
+  setInterval(() => { $('adessoOra').textContent = oraEsempio(); }, 15000);
+  tutto();
+  const ro = new ResizeObserver(() => { disegnaCurve(); disegnaSpark(V.find(x => x.n === 7)); sfuma(); });
+  ro.observe(document.body);
+  if (document.fonts) document.fonts.ready.then(disegnaCurve);
+}
+</script>
+<script src="segni.js"></script>
+</body>
+</html>

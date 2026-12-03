@@ -325,6 +325,8 @@ The skill infers direction from project context, but you can customize:
 
 See live examples at **[interface-design.dev/examples.html](https://interface-design.dev/examples.html)**
 
+For a full walkthrough of all three skills on one brief, see **[examples/cantina](examples/cantina/)** (in Italian): the generated dashboard, the same after `design-deslop`, and the rebuild with `interface-design`, with the `design-review` findings marked on each.
+
 For system file templates, see `reference/examples/`:
 - **[system-precision.md](reference/examples/system-precision.md)** — Dashboard/admin interfaces
 - **[system-warmth.md](reference/examples/system-warmth.md)** — Collaborative/consumer apps
